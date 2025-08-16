@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Launch Countdown</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e1e2f 0%, #2a2a4e 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            z-index: 1000;
+        }
+
+        .navbar ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.2rem;
+            transition: color 0.3s;
+        }
+
+        .navbar a:hover {
+            color: #00ff88;
+        }
+
+        .countdown-container {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+
+        .countdown {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .time-block {
+            background: rgba(0, 255, 136, 0.1);
+            padding: 1.5rem;
+            border-radius: 10px;
+            min-width: 80px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .time-block:hover {
+            transform: scale(1.1);
+        }
+
+        .time-block span {
+            display: block;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #00ff88;
+        }
+
+        .time-block label {
+            font-size: 1rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        .launch-message {
+            margin-top: 2rem;
+            font-size: 1.5rem;
+            opacity: 0.9;
+        }
+
+        .error-message {
+            margin-top: 2rem;
+            font-size: 1.5rem;
+            color: #ff4444;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <ul>
+            <li><a href="/">Countdown</a></li>
+            <li><a href="/home">Home</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div class="countdown-container">
+        <h1>We're Launching Soon!</h1>
+        <div class="countdown" id="countdown">
+            <div class="time-block">
+                <span id="days">00</span>
+                <label>Days</label>
+            </div>
+            <div class="time-block">
+                <span id="hours">00</span>
+                <label>Hours</label>
+            </div>
+            <div class="time-block">
+                <span id="minutes">00</span>
+                <label>Minutes</label>
+            </div>
+            <div class="time-block">
+                <span id="seconds">00</span>
+                <label>Seconds</label>
+            </div>
+        </div>
+        <div class="launch-message" id="launch-message" style="display: none;">
+            We've Launched!
+        </div>
+        <div class="error-message" id="error-message" style="display: none;">
+            Error: Invalid launch time
+        </div>
+    </div>
+
+    <script>
+        let launchTimestamp = {{ launch_timestamp }};
+        let countdownInterval = null;
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = launchTimestamp - now;
+
+            if (distance <= 0) {
+                document.getElementById('countdown').style.display = 'none';
+                document.getElementById('launch-message').style.display = 'block';
+                clearInterval(countdownInterval);
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        if (Number.isInteger(launchTimestamp) && launchTimestamp > Date.now()) {
+            updateCountdown();
+            countdownInterval = setInterval(updateCountdown, 1000);
+        } else {
+            document.getElementById('countdown').style.display = 'none';
+            document.getElementById('error-message').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
